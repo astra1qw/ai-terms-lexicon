@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 术语词典 v1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111;
+    color: #ddd;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    padding: 40px 20px;
+  }
+  header { max-width: 1000px; margin: 0 auto 24px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .sub { color: #888; font-size: 14px; margin-bottom: 16px; }
+  input {
+    width: 100%;
+    max-width: 400px;
+    padding: 10px 12px;
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: #eee;
+    font-size: 14px;
+  }
+  .grid {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: #1a1a1a;
+    border: 1px solid #2c2c2c;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .card:hover { border-color: #555; }
+  .card .en { color: #777; font-size: 12px; margin-top: 2px; }
+  .card .line { color: #999; font-size: 13px; margin-top: 8px; line-height: 1.6; }
+  .card .body { display: none; margin-top: 10px; border-top: 1px solid #2c2c2c; padding-top: 10px; font-size: 13px; line-height: 1.7; }
+  .card.open .body { display: block; }
+  .card .body b { color: #c9a227; font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI 术语词典</h1>
+  <p class="sub">24 个核心概念，点开卡片看解释</p>
+  <input id="q" type="text" placeholder="搜索术语...">
+</header>
+<div class="grid" id="grid"></div>
+
+<script>
+const TERMS = [
+  { zh: "Token", en: "词元", line: "模型读写文本的最小单位", def: "模型不直接读字，而是先把文本切成 token 再处理。中文一个字大致等于 1 个 token，英文一个词可能被拆成几个。", sub: "计费、上下文长度都是按 token 算的。" },
+  { zh: "上下文窗口", en: "Context Window", line: "模型一次能「看见」的 token 上限", def: "对话变长以后，最早的内容会被挤出去，模型就「忘了」。", sub: "所以长文档要分段处理。" },
+  { zh: "参数量", en: "Parameters", line: "模型内部可调数字的总数", def: "7B 表示 70 亿个参数。它决定容量上限，但不等于事实准确。", sub: "参数量大不等于不会胡说。" },
+  { zh: "嵌入", en: "Embedding", line: "把文字变成一串数字坐标", def: "意思相近的句子，坐标距离也近。检索、聚类都靠它。", sub: "是向量数据库的基础。" },
+  { zh: "注意力机制", en: "Attention", line: "处理每个词时参考句中其他词", def: "让模型知道代词指的是谁、修饰语在修饰什么。", sub: "Transformer 的核心。" },
+  { zh: "预训练", en: "Pre-training", line: "在海量文本上学习预测下一个词", def: "这一步形成基础语言能力，成本最高。", sub: "之后才做微调和对齐。" },
+  { zh: "微调", en: "Fine-tuning", line: "用专门数据继续训练，改变行为倾向", def: "让通用模型变成某个领域的专用模型。", sub: "数据质量比数量重要。" },
+  { zh: "RLHF", en: "人类反馈强化学习", line: "用人的偏好排序来调模型", def: "先让人给回答排序，训出奖励模型，再用强化学习优化。", sub: "ChatGPT 的关键一步。" },
+  { zh: "温度", en: "Temperature", line: "控制输出的随机程度", def: "调低更稳定保守，调高更发散有创意。", sub: "事实类任务用低温度。" },
+  { zh: "幻觉", en: "Hallucination", line: "模型编造看起来合理但不真实的内容", def: "它是在预测「像真的」的文本，不是查数据库。", sub: "涉及事实必须人工核对。" },
+  { zh: "RAG", en: "检索增强生成", line: "先查资料再回答", def: "把相关资料检索出来放进提示里，让模型基于资料回答。", sub: "降低幻觉的常用手段。" },
+  { zh: "智能体", en: "Agent", line: "能自己规划步骤并调用工具的 AI", def: "不只是回答，而是拆任务、调工具、看结果、再调整。", sub: "可靠性取决于工具和校验。" }
+];
+
+const grid = document.getElementById("grid");
+const q = document.getElementById("q");
+
+function render(list) {
+  grid.innerHTML = "";
+  list.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<div><b>${t.zh}</b></div>
+      <div class="en">${t.en}</div>
+      <div class="line">${t.line}</div>
+      <div class="body"><p>${t.def}</p><p style="margin-top:8px"><b>提示：</b>${t.sub}</p></div>`;
+    card.onclick = () => card.classList.toggle("open");
+    grid.appendChild(card);
+  });
+}
+
+q.oninput = () => {
+  const k = q.value.trim().toLowerCase();
+  render(TERMS.filter(t => (t.zh + t.en + t.line + t.def).toLowerCase().includes(k)));
+};
+
+render(TERMS);
+</script>
+</body>
+</html>
