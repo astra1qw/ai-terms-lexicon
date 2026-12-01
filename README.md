@@ -6,7 +6,9 @@
 
 ![关系图谱](docs/screenshot-graph.png)
 
-**在线体验**：（部署后填写 `https://你的用户名.github.io/ai-terms-lexicon/`）
+**在线体验**：https://astra1qw.github.io/ai-terms-lexicon/
+
+**源码仓库**：https://github.com/astra1qw/ai-terms-lexicon
 
 ---
 
@@ -79,7 +81,7 @@
 
 **方式一：在线访问**
 
-部署地址：（待填）
+https://astra1qw.github.io/ai-terms-lexicon/
 
 **方式二：本地打开**
 
