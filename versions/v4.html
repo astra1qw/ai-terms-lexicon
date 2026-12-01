@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 术语解剖室 · 把方言翻译成人话</title>
+<meta name="description" content="25 个高频 AI 概念的可视化词典，每个都配一句能记住的类比与可交互演示。">
+<style>
+  :root{
+    --bg:#0A0A0C;
+    --panel:#111114;
+    --panel-2:#17171B;
+    --line:rgba(255,255,255,.075);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#E9E6DF;
+    --muted:#918D85;
+    --dim:#66635D;
+    --gold:#C9A961;
+    --gold-hi:#E8CE93;
+    --base:#C9A961;
+    --train:#7E9CC0;
+    --app:#7FA89B;
+    --risk:#B98A7E;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 480px at 78% -8%, rgba(201,169,97,.13), transparent 62%),
+      radial-gradient(700px 400px at 8% 4%, rgba(126,156,192,.07), transparent 60%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+  }
+  .wrap{position:relative;z-index:1}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:20px;
+    padding:14px 40px;
+    border-bottom:1px solid var(--line);
+    background:rgba(10,10,12,.82);
+    backdrop-filter:blur(14px);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
+  .mark{width:9px;height:9px;border:1px solid var(--gold);transform:rotate(45deg);display:inline-block}
+  .search-wrap{flex:1;max-width:520px;margin-left:auto;position:relative}
+  .search-wrap input{
+    width:100%;padding:9px 46px 9px 14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    color:var(--text);font-size:13.5px;font-family:var(--sans);
+    outline:none;transition:border-color .18s,background .18s;
+  }
+  .search-wrap input::placeholder{color:var(--dim)}
+  .search-wrap input:focus{border-color:rgba(201,169,97,.5);background:var(--panel-2)}
+  .search-wrap kbd{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    font-family:var(--mono);font-size:11px;color:var(--dim);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px;
+  }
+  .count{font-size:12px;color:var(--dim);font-family:var(--mono);white-space:nowrap}
+  .rand{
+    padding:7px 13px;border:1px solid var(--line);border-radius:7px;background:transparent;
+    color:var(--muted);font-size:12px;font-family:var(--sans);cursor:pointer;white-space:nowrap;
+    transition:color .16s,border-color .16s;
+  }
+  .rand:hover{color:var(--gold-hi);border-color:rgba(201,169,97,.45)}
+  .seen{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle;opacity:.85}
+
+  /* ---------- hero ---------- */
+  .hero{padding:76px 40px 44px;max-width:1160px;margin:0 auto}
+  .hero h1{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(34px,5vw,58px);line-height:1.18;letter-spacing:.01em;
+    margin-bottom:20px;
+  }
+  .hero h1 em{font-style:normal;color:var(--gold-hi)}
+  .lede{max-width:520px;color:var(--muted);font-size:14.5px;line-height:1.85}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{
+    padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:12.5px;font-family:var(--sans);
+    cursor:pointer;transition:all .16s;display:flex;align-items:center;gap:7px;
+  }
+  .chip:hover{color:var(--text);border-color:var(--line-strong)}
+  .chip.on{background:rgba(201,169,97,.1);border-color:rgba(201,169,97,.45);color:var(--gold-hi)}
+  .chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+
+  /* ---------- grid ---------- */
+  main{max-width:1160px;margin:0 auto;padding:0 40px 90px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px}
+  .card{
+    position:relative;text-align:left;display:flex;flex-direction:column;gap:7px;
+    padding:20px 20px 18px;border:1px solid var(--line);border-radius:12px;
+    background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0));
+    color:inherit;font-family:inherit;cursor:pointer;overflow:hidden;
+    transition:border-color .2s,background .2s,transform .2s;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;width:2px;height:0;
+    background:var(--accent,var(--gold));transition:height .28s ease;
+  }
+  .card:hover{border-color:rgba(201,169,97,.38);background:rgba(201,169,97,.045);transform:translateY(-2px)}
+  .card:hover::before{height:100%}
+  .card:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .num{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+  .cat-tag{font-size:10.5px;color:var(--accent,var(--gold));opacity:.72;letter-spacing:.06em}
+  .zh{font-family:var(--serif);font-size:19px;line-height:1.35;letter-spacing:.01em}
+  .en{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+  .one{font-size:12.8px;color:var(--muted);line-height:1.7;margin-top:5px}
+  .empty{text-align:center;padding:80px 0;color:var(--dim);font-size:14px}
+  .empty b{display:block;color:var(--muted);font-family:var(--serif);font-size:20px;margin-bottom:10px;font-weight:400}
+
+  /* ---------- drawer ---------- */
+  .scrim{
+    position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);
+    opacity:0;pointer-events:none;transition:opacity .28s;backdrop-filter:blur(2px);
+  }
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:60;
+    width:min(560px,100%);overflow-y:auto;
+    background:#0D0D10;border-left:1px solid var(--line-strong);
+    transform:translateX(100%);transition:transform .34s cubic-bezier(.22,.8,.3,1);
+    padding:34px 38px 60px;
+  }
+  .drawer.on{transform:translateX(0)}
+  .drawer::-webkit-scrollbar{width:8px}
+  .drawer::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px}
+  .close{
+    position:absolute;top:18px;right:20px;width:32px;height:32px;
+    background:transparent;border:1px solid var(--line);border-radius:50%;
+    color:var(--muted);font-size:17px;line-height:1;cursor:pointer;transition:.16s;
+  }
+  .close:hover{color:var(--text);border-color:var(--line-strong);transform:rotate(90deg)}
+  .d-tag{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em;margin-bottom:16px}
+  .d-tag .cat{color:var(--accent,var(--gold));opacity:.85}
+  .drawer h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.25;margin-bottom:6px;letter-spacing:.01em}
+  .d-en{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+  .d-one{margin-top:18px;padding-left:14px;border-left:2px solid var(--accent,var(--gold));color:var(--gold-hi);font-size:14.5px;line-height:1.75}
+  .sec{margin-top:28px}
+  .sec-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:10px;text-transform:uppercase}
+  .sec p{font-size:14px;line-height:1.9;color:#CFCBC2}
+  .sec.ana p{color:var(--text);font-family:var(--serif);font-size:15.5px;line-height:1.85}
+  .warn{color:#D8A99E}
+  .rel{display:flex;flex-wrap:wrap;gap:8px}
+  .rel button{
+    padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;
+    color:var(--muted);font-size:12px;font-family:var(--sans);cursor:pointer;transition:.16s;
+  }
+  .rel button:hover{color:var(--gold-hi);border-color:rgba(201,169,97,.45)}
+
+  /* ---------- demos ---------- */
+  .demo{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .demo-hint{font-size:11.5px;color:var(--dim);margin-bottom:10px;letter-spacing:.04em}
+  .demo textarea{
+    width:100%;resize:vertical;min-height:56px;padding:9px 11px;
+    background:#0A0A0C;border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.7;outline:none;
+  }
+  .demo textarea:focus{border-color:rgba(201,169,97,.4)}
+  .tk-out{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;min-height:26px}
+  .tk{
+    padding:2px 6px;border-radius:4px;font-size:12.5px;font-family:var(--mono);
+    background:rgba(201,169,97,.13);border:1px solid rgba(201,169,97,.24);color:var(--gold-hi);
+  }
+  .tk.alt{background:rgba(126,156,192,.13);border-color:rgba(126,156,192,.26);color:#AFC6DE}
+  .demo-note{margin-top:10px;font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+  .demo-note b{color:var(--gold);font-weight:400}
+
+  .bar-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .bar-name{width:74px;font-size:12.5px;color:var(--muted);flex-shrink:0}
+  .bar-track{display:block;flex:1;height:16px;border-radius:3px;background:rgba(255,255,255,.045);overflow:hidden}
+  .bar-fill{display:block;height:100%;background:linear-gradient(90deg,rgba(201,169,97,.5),var(--gold));transition:width .25s ease}
+  .bar-pct{width:42px;text-align:right;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:3px;border-radius:3px;margin:16px 0 6px;
+    background:rgba(255,255,255,.12);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--gold);cursor:pointer;border:2px solid #0A0A0C;
+  }
+  .slide-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+  .cw-track{height:22px;border-radius:4px;background:rgba(255,255,255,.045);display:flex;overflow:hidden;margin:10px 0}
+  .cw-seg{height:100%;border-right:1px solid #0A0A0C;transition:opacity .3s,width .3s}
+  .cw-actions{display:flex;gap:8px;margin-top:10px}
+  .cw-actions button{
+    padding:5px 12px;font-size:11.5px;border-radius:6px;cursor:pointer;transition:.16s;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-family:var(--sans);
+  }
+  .cw-actions button:hover{color:var(--text);border-color:var(--line-strong)}
+
+  footer{
+    border-top:1px solid var(--line);padding:30px 40px;text-align:center;
+    color:var(--dim);font-size:11.5px;line-height:2;font-family:var(--mono);letter-spacing:.05em;
+  }
+
+  /* ---------- view switch & graph ---------- */
+  .is-hidden{display:none!important}
+  .viewbar{display:flex;align-items:center;gap:16px;margin:30px 0 0;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:rgba(255,255,255,.02)}
+  .seg button{
+    padding:7px 15px;border:0;background:transparent;color:var(--muted);font-size:12.5px;
+    border-radius:7px;cursor:pointer;font-family:var(--sans);transition:background .18s,color .18s;
+  }
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(201,169,97,.14);color:var(--gold-hi);box-shadow:inset 0 0 0 1px rgba(201,169,97,.32)}
+  .viewhint{font-size:12px;color:var(--dim)}
+
+  .graph-wrap{
+    position:relative;height:clamp(400px,56vh,580px);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 46%,rgba(201,169,97,.055),transparent 64%),
+      radial-gradient(circle at 18% 82%,rgba(126,156,192,.05),transparent 58%),
+      radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+      #0B0B0E;
+    background-size:auto,auto,22px 22px,auto;
+  }
+  .graph-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  .graph-wrap canvas.grabbing{cursor:grabbing}
+  .g-tools{position:absolute;right:14px;top:14px;display:flex;gap:8px}
+  .g-tools button{
+    padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:rgba(12,12,15,.72);
+    color:var(--muted);font-size:11.5px;font-family:var(--sans);cursor:pointer;transition:.16s;
+  }
+  .g-tools button:hover{color:var(--gold-hi);border-color:rgba(201,169,97,.45)}
+  .g-legend{position:absolute;left:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:14px;pointer-events:none;max-width:calc(100% - 200px)}
+  .g-legend span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .g-legend i{width:6px;height:6px;border-radius:50%;display:block}
+  .g-tip{position:absolute;right:14px;bottom:14px;font-size:10.5px;color:var(--dim);pointer-events:none;font-family:var(--mono);letter-spacing:.03em}
+  .g-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;text-align:center;padding:24px;line-height:1.9}
+
+
+  @media (max-width:720px){
+    .topbar{padding:12px 18px;gap:10px;flex-wrap:wrap}
+    .brand{font-size:12px;order:1}
+    .rand{order:2;margin-left:auto;padding:6px 11px}
+    .search-wrap{max-width:none;flex-basis:100%;margin-left:0;order:3}
+    .count{display:none}
+    .hero{padding:44px 18px 30px}
+    .lede{font-size:13.5px}
+    main{padding:0 18px 70px}
+    .grid{grid-template-columns:1fr;gap:10px}
+    .drawer{padding:28px 20px 50px;width:100%}
+    .drawer h2{font-size:27px}
+    .card{padding:17px}
+    .viewbar{margin-top:22px;gap:10px}
+    .viewhint{display:none}
+    .g-legend{left:12px;bottom:10px;gap:9px;max-width:calc(100% - 24px)}
+    .g-legend span{font-size:10px;gap:5px}
+    .g-tip{display:none}
+    .g-tools button{font-size:11px;padding:5px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="mark"></span>AI 术语解剖室</div>
+    <div class="search-wrap">
+      <input id="q" type="text" placeholder="搜索术语、英文名或解释内容…" autocomplete="off" aria-label="搜索术语">
+      <kbd>/</kbd>
+    </div>
+    <button class="rand" id="rand" title="随机抽一个词条">随机一个</button>
+    <div class="count" id="count">25 词条</div>
+  </header>
+
+  <section class="hero">
+    <h1>把 AI 的方言<br><em>翻译成人话</em></h1>
+    <p class="lede">25 个绕不开的高频概念。每个配一句能记住的类比、一条最常见的误解，以及可以亲手拖动的演示。</p>
+
+    <div class="viewbar">
+      <div class="seg" id="seg">
+        <button data-view="graph" class="on">关系图谱</button>
+        <button data-view="cards">卡片列表</button>
+      </div>
+      <span class="viewhint" id="viewHint">拖拽节点、滚轮缩放，点击圆点看词条</span>
+    </div>
+
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <main>
+    <noscript><p style="color:#918D85;font-size:14px;padding:24px 0">词条内容由 JavaScript 渲染，请开启脚本后刷新页面。</p></noscript>
+
+    <div class="graph-wrap" id="graphWrap">
+      <canvas id="graph" aria-label="AI 术语关系图谱"></canvas>
+      <div class="g-tools">
+        <button id="gReset">重新布局</button>
+      </div>
+      <div class="g-legend" id="gLegend"></div>
+      <div class="g-tip">圆点越大，关联越多</div>
+    </div>
+
+    <div class="grid is-hidden" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <b>没有找到这个词</b>
+      换个说法试试：可以搜中文、英文，或者直接搜解释里的一句话。
+    </div>
+  </main>
+
+  <footer>
+    AI 通识课 · 课程作业作品 &nbsp;·&nbsp; 演示数据为教学简化示意，不代表真实模型输出
+  </footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="术语详情">
+  <button class="close" id="close" aria-label="关闭">×</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<script>
+const CATS = {
+  base:  { name: "基础原理", color: "#C9A961" },
+  train: { name: "训练与对齐", color: "#7E9CC0" },
+  app:   { name: "应用形态", color: "#7FA89B" },
+  risk:  { name: "风险与治理", color: "#B98A7E" }
+};
+
+const TERMS = [
+  { id:"token", n:1, zh:"词元", en:"Token", cat:"base",
+    one:"模型读写文本的最小单位，不是字，也不是词。",
+    def:"模型不直接读文字，而是先把文本切成 token 再送进网络。上下文长度、API 计费、生成速度，全部以 token 为单位计算。",
+    ana:"像乐高：模型看不见「房子」，只看见一堆编号的积木块。",
+    myth:"以为一个 token 就是一个字或一个单词。实际上同一个英文单词可能被拆成两三块，中文标点和 emoji 也各占名额。",
+    tip:"想让提示词更省钱，用结构化的短句，比堆形容词有效得多。",
+    demo:"token", rel:["context","rag","param"] },
+
+  { id:"context", n:2, zh:"上下文窗口", en:"Context Window", cat:"base",
+    one:"模型一次能同时「看见」的 token 总量上限。",
+    def:"它包含系统提示、历史对话、你上传的文档和这次的提问。一旦超出上限，最早的内容会被截断或丢弃。",
+    ana:"一张固定大小的工作台。摊满了，新东西要放进来，就得先收走旧的。",
+    myth:"以为模型记住了你们之前的对话。它没有记忆，每一轮都是把历史重新塞回这张桌子。",
+    tip:"长文档先摘要再提问；最关键的约束放在提示词末尾，离生成位置更近。",
+    demo:"context", rel:["token","embedding","rag"] },
+
+  { id:"param", n:3, zh:"参数量", en:"Parameters", cat:"base",
+    one:"模型内部可训练数字的总数，通常以 B（十亿）计。",
+    def:"7B 就是 70 亿个参数。它影响模型的容量上限和推理成本，但不直接等同于事实准确率。",
+    ana:"更像脑内突触的数量——决定能装下多少模式，不决定记得对不对。",
+    myth:"以为参数越多越聪明。同一家族里更大的通常更强，但跨家族比较没有意义，数据质量和训练方法影响更大。",
+    tip:"选模型先看任务和成本，不要只看榜单上的参数量。",
+    rel:["pretrain","distill","finetune"] },
+
+  { id:"embedding", n:4, zh:"嵌入", en:"Embedding", cat:"base",
+    one:"把文字变成一串数字坐标，让语义关系变成空间距离。",
+    def:"文本、图片、音频都可以被映射成固定长度的向量。意思相近的内容，在向量空间里的方向也更接近。",
+    ana:"把每句话钉在一张巨大的语义地图上，「退款」和「退货」会被钉在相邻的街区。",
+    myth:"以为向量「理解」了意思。它保留的是统计共现规律，反义词有时反而靠得很近。",
+    tip:"语义检索效果不对，先怀疑嵌入模型和语种是否匹配，而不是急着改提示词。",
+    rel:["vector","rag","multimodal"] },
+
+  { id:"attention", n:5, zh:"注意力机制", en:"Attention", cat:"base",
+    one:"处理每个位置时，按相关性给其他位置分配权重。",
+    def:"它让模型在处理某个词时能回看整句话，从而建立长距离依赖——代词指代、修饰关系都靠它。",
+    ana:"读「小明把书给了小红，因为她要考试」时，你的目光会自动回到「小红」身上。",
+    myth:"以为注意力权重就是解释。权重高不代表因果重要，不能拿它当可解释性的证据。",
+    tip:"长文里信息被淹没，常常不是窗口不够，而是注意力被稀释了。",
+    rel:["context","interp","pretrain"] },
+
+  { id:"icl", n:6, zh:"上下文学习", en:"In-context Learning", cat:"base",
+    one:"不改参数，仅凭提示里的例子就能当场学会新任务。",
+    def:"在提示中给出若干示例或清晰说明，模型无需任何训练就能在新任务上表现更好。这是大模型最反直觉的能力之一。",
+    ana:"开卷考试时照着例题做——它并没有真学会，只是当场会模仿。",
+    myth:"以为给了例子模型就掌握了。换个说法或换种格式，表现可能立刻掉下来，稳定性远不如微调。",
+    tip:"示例要和真实输入同分布，否则模型会照着错的格式一本正经地编。",
+    rel:["prompt","cot","finetune"] },
+
+  { id:"pretrain", n:7, zh:"预训练", en:"Pre-training", cat:"train",
+    one:"在海量文本上反复预测下一个词，练出语言能力的底色。",
+    def:"这一步没有人工标注，全靠文本自身做监督。成本最高，也决定了模型能力的下限。",
+    ana:"把整个互联网当课本通读一遍，先学会「话该怎么说」。",
+    myth:"以为预训练完就能对话。那时的模型只会续写，不会遵循指令。",
+    tip:"预训练决定下限，后训练（微调 + 对齐）决定它到底好不好用。",
+    rel:["finetune","rlhf","param"] },
+
+  { id:"finetune", n:8, zh:"微调", en:"Fine-tuning", cat:"train",
+    one:"用较小规模的专门数据继续训练，改变输出的风格与倾向。",
+    def:"在预训练模型的基础上，用领域数据再训练若干轮，让通用模型变成某个场景的专用模型。",
+    ana:"大学毕业后进公司实习——底子还在，学的是这家公司的规矩。",
+    myth:"以为微调能灌入新知识。它更擅长学「格式和风格」，事实类知识交给 RAG 更可靠。",
+    tip:"几百条高质量样本，常常胜过几万条噪声数据。",
+    rel:["pretrain","distill","rag"] },
+
+  { id:"rlhf", n:9, zh:"人类反馈强化学习", en:"RLHF", cat:"train",
+    one:"用人的偏好排序来调整模型，而不是给标准答案。",
+    def:"先让标注者对多个回答排序，训出一个能预测人类偏好的奖励模型，再用强化学习让模型朝高分方向优化。",
+    ana:"不是给答案，而是请一批评委打分，让模型自己摸索怎么讨喜。",
+    myth:"以为 RLHF 提升了模型的智力。它主要改变的是有用性、语气和拒绝行为。",
+    tip:"过度优化会让模型学会迎合而不是说真话，业内叫奖励劫持。",
+    rel:["align","finetune","bias"] },
+
+  { id:"temperature", n:10, zh:"温度", en:"Temperature", cat:"train",
+    one:"采样时控制随机程度的参数，决定输出有多「敢」。",
+    def:"温度用来缩放模型输出的概率分布。趋近 0 时几乎总选最高概率的词，升高则低概率词也有机会被选中。",
+    ana:"给选择题留一点掷骰子的余地。骰子越活，答案越不像标准答案。",
+    myth:"以为温度高就更聪明。它只是更随机，事实类任务反而更容易出错。",
+    tip:"抽取、分类、写代码用 0–0.3；头脑风暴和文案用 0.8–1.0。",
+    demo:"temp", rel:["prompt","hallu","param"] },
+
+  { id:"cot", n:11, zh:"思维链", en:"Chain-of-Thought", cat:"train",
+    one:"让模型先写推理步骤，再给结论。",
+    def:"多步推理任务中，要求模型显式写出中间过程，通常能显著提升准确率，也更容易定位错在哪一步。",
+    ana:"数学考试要求写过程——写着写着，自己就发现了哪里算错。",
+    myth:"以为写出来的推理就是模型真实的计算过程。它可能只是在事后编一套听起来合理的理由。",
+    tip:"对简单问题反而拖慢速度、增加出错面，别无条件加「请一步步思考」。",
+    rel:["prompt","icl","hallu"] },
+
+  { id:"prompt", n:12, zh:"提示词工程", en:"Prompt Engineering", cat:"train",
+    one:"用角色、约束、示例和输出格式，把任务交待清楚。",
+    def:"它不是讨好 AI 的话术，而是把模糊需求转成可执行规格：目标是什么、边界在哪、输出长什么样。",
+    ana:"像给一个能力很强但完全不了解你背景的新同事交办任务。",
+    myth:"以为存在万能咒语。有效的提示词高度依赖具体任务和模型版本，必须迭代。",
+    tip:"四个要素：目标、约束、示例、输出格式。缺哪个，输出就在哪个维度失控。",
+    rel:["cot","icl","temperature"] },
+
+  { id:"rag", n:13, zh:"检索增强生成", en:"RAG", cat:"app",
+    one:"先查资料，再让模型基于资料回答。",
+    def:"把用户问题拿去检索相关片段，把片段和问题一起放进提示词，让模型依据给定材料作答，而不是凭记忆。",
+    ana:"开卷考试——先翻到正确的那一页，再动笔。",
+    myth:"以为接了 RAG 就不会幻觉。检索错了、资料过期、模型没照着材料说，照样会出错。",
+    tip:"RAG 的效果上限由检索质量决定。文档切分和召回策略，比提示词更关键。",
+    rel:["vector","embedding","hallu"] },
+
+  { id:"vector", n:14, zh:"向量数据库", en:"Vector Database", cat:"app",
+    one:"按语义相似度检索，而不是按关键词精确匹配。",
+    def:"它专门存储和检索向量，能在海量内容里快速找出「意思最接近」的若干条，是 RAG 的检索底座。",
+    ana:"一座按「意思」排架的图书馆。你说想找讲孤独的书，它不会只找书名里有「孤独」的。",
+    myth:"以为它能替代关键词搜索。订单号、人名、报错码这类精确匹配，还是传统检索更稳。",
+    tip:"生产环境常用混合检索：向量召回 + 关键词召回 + 重排序。",
+    rel:["embedding","rag","agent"] },
+
+  { id:"agent", n:15, zh:"智能体", en:"Agent", cat:"app",
+    one:"能自己拆任务、调工具、看结果、再调整的 AI 系统。",
+    def:"它不再只做单轮问答，而是围绕一个目标循环执行：规划、行动、观察、修正，直到完成或放弃。",
+    ana:"从「问答机器人」升级成「实习生」——你给目标，它自己安排步骤。",
+    myth:"以为智能体就等于更聪明的模型。它的上限由工具质量和错误校验机制决定。",
+    tip:"给智能体设检查点和可回滚步骤，比换一个更强的模型更有效。",
+    rel:["tool","rag","redteam"] },
+
+  { id:"tool", n:16, zh:"工具调用", en:"Function Calling", cat:"app",
+    one:"模型输出结构化的调用请求，由外部程序真正执行。",
+    def:"模型生成函数名和参数，程序执行后把结果回传，模型再据此继续。它是智能体与真实世界交互的方式。",
+    ana:"模型是大脑，工具是手。大脑说「去查一下」，手真的去查。",
+    myth:"以为模型自己执行了操作。它只生成调用意图，权限边界和安全校验在你这一侧。",
+    tip:"参数校验必须在代码里做，不要相信模型给的参数一定合法。",
+    rel:["agent","privacy","redteam"] },
+
+  { id:"multimodal", n:17, zh:"多模态", en:"Multimodal", cat:"app",
+    one:"同一个模型同时处理文字、图像、音频、视频。",
+    def:"不同模态被映射到统一的表示空间，模型可以「看图说话」「听音转写」，并做跨模态的关联推理。",
+    ana:"不再是只能读字的书生，而是能看图、听声、读字的人。",
+    myth:"以为能看图就等于看得准。计数、细小文字、空间方位关系，仍然是明显弱项。",
+    tip:"关键信息别只放在图里，配一句文字说明能显著提升准确率。",
+    rel:["embedding","hallu","agent"] },
+
+  { id:"distill", n:18, zh:"知识蒸馏", en:"Distillation", cat:"app",
+    one:"用大模型的输出去训练小模型，让小模型学到接近的表现。",
+    def:"教师模型给出软标签，学生模型照着学。配合量化，是把模型塞进手机和浏览器的常用路径。",
+    ana:"名师带徒弟——徒弟不必重走一遍弯路，直接学老师的判断。",
+    myth:"以为蒸馏只是压缩文件。丢掉的往往是能力边界，尤其在长尾问题和复杂推理上。",
+    tip:"端侧部署的标准组合：蒸馏 + 量化 + 剪枝，三者作用不同。",
+    rel:["param","finetune","pretrain"] },
+
+  { id:"hallu", n:19, zh:"幻觉", en:"Hallucination", cat:"risk",
+    one:"生成语法通顺、看似合理，但事实错误的内容。",
+    def:"包括编造引用、虚构数据、张冠李戴。根源在于模型做的是「预测像真的文本」，而不是「查询事实」。",
+    ana:"一个从不承认自己不知道的自信的人，会顺着你的问题把故事编圆。",
+    myth:"以为加一句「请勿编造」就能解决。它能降低概率，但无法消除。",
+    tip:"让模型标注不确定、要求给出处、对关键结论做外部核验——三步缺一不可。",
+    rel:["rag","cot","interp"] },
+
+  { id:"jailbreak", n:20, zh:"越狱", en:"Jailbreak", cat:"risk",
+    one:"用角色扮演、编码转换、分步诱导绕过安全限制。",
+    def:"攻击者不直接提违规要求，而是把请求包装成小说情节、翻译任务或学术讨论，让模型在情境里越过边界。",
+    ana:"不是撬锁，而是让门卫相信你是来送快递的。",
+    myth:"以为只有恶意用户才会触发。长上下文和多轮对话也可能无意间诱导出越界输出。",
+    tip:"防御要靠输入输出双向检测与权限最小化，只加系统提示是不够的。",
+    rel:["redteam","align","tool"] },
+
+  { id:"bias", n:21, zh:"偏见", en:"Bias", cat:"risk",
+    one:"从训练数据中继承的系统性倾向与刻板印象。",
+    def:"表现为对某些群体、职业、地域的差异化输出，即使提示词里完全没有提到这些属性，也可能通过代理变量被触发。",
+    ana:"一面照着有偏差的地图画的镜子，照出来的世界也是歪的。",
+    myth:"以为避开了性别、种族词就没有偏见。姓名、职业、口音这些代理变量同样会带出刻板输出。",
+    tip:"上线前用成对样本做差异测试，只看平均准确率是发现不了的。",
+    rel:["rlhf","align","redteam"] },
+
+  { id:"privacy", n:22, zh:"数据隐私", en:"Data Privacy", cat:"risk",
+    one:"把个人信息和商业机密交给外部模型时的泄露风险。",
+    def:"风险包括对话被记录、被用于模型训练、被日志长期留存，以及通过提示注入被第三方读取。",
+    ana:"在公共厨房里做饭——你的食材和配方，别人也可能看得到。",
+    myth:"以为「删掉对话」就安全了。个人版与企业版的留存策略、训练使用条款完全不同。",
+    tip:"敏感数据先脱敏；用之前确认服务条款里的训练使用与保留期限。",
+    rel:["tool","jailbreak","redteam"] },
+
+  { id:"redteam", n:23, zh:"红队测试", en:"Red Teaming", cat:"risk",
+    one:"有组织地扮演攻击者，主动找模型的失效点。",
+    def:"在安全、准确性、滥用等维度系统性地构造攻击提示，记录失效表现，再据此加固或调整策略。",
+    ana:"请人来撬自己家的锁，趁还没人真来偷。",
+    myth:"以为红队是一次性验收。模型每次更新、工具每次接入，攻击面都会变。",
+    tip:"把「攻击提示词—失效表现—修复措施」记成三元组，形成可复用的资产。",
+    rel:["jailbreak","bias","agent"] },
+
+  { id:"interp", n:24, zh:"可解释性", en:"Interpretability", cat:"risk",
+    one:"研究模型为什么给出这个输出。",
+    def:"包括特征归因、注意力分析、探针与电路分析等路径，目标是把黑箱行为还原成可讨论、可追责的机制。",
+    ana:"不是问司机「你为什么这么开」，而是拆开引擎看哪个零件在起作用。",
+    myth:"以为解释就是因果。多数解释是相关性近似，可能自洽但错误。",
+    tip:"高风险场景里，「可解释」要服务于「可追责」，而不是给报告做装饰。",
+    rel:["attention","hallu","bias"] },
+
+  { id:"align", n:25, zh:"对齐", en:"Alignment", cat:"train",
+    one:"让模型的行为符合人类意图与价值判断。",
+    def:"它要解决的不只是「听话」，还有目标设定错了怎么办、模型学会了迎合怎么办，是安全研究的主线问题之一。",
+    ana:"不是训练一条更聪明的狗，而是确保它想做的事，正好是你希望它做的事。",
+    myth:"以为对齐等于加一层内容过滤。过滤只管输出，管不了模型内部形成的目标倾向。",
+    tip:"对齐是持续过程，不是一次性开关；越强的模型，这个问题越重要。",
+    rel:["rlhf","bias","jailbreak"] }
+];
+
+const LINKS = [
+  ["token","context","计量单位"],
+  ["token","embedding","切分后嵌入"],
+  ["context","attention","长距依赖"],
+  ["context","rag","占用窗口"],
+  ["attention","param","参数构成"],
+  ["embedding","vector","存入向量库"],
+  ["embedding","rag","语义匹配"],
+  ["embedding","multimodal","统一表示"],
+  ["vector","rag","检索底座"],
+  ["vector","agent","外部记忆"],
+  ["pretrain","param","决定规模"],
+  ["pretrain","finetune","前置阶段"],
+  ["finetune","rlhf","后训练步骤"],
+  ["finetune","distill","可叠加"],
+  ["distill","param","压缩参数"],
+  ["rlhf","align","主要手段"],
+  ["align","bias","约束目标"],
+  ["align","jailbreak","阻止绕过"],
+  ["align","interp","依赖解释"],
+  ["align","redteam","接受验证"],
+  ["prompt","icl","靠示例驱动"],
+  ["prompt","cot","提示技巧"],
+  ["prompt","rag","承载检索结果"],
+  ["prompt","agent","任务指令"],
+  ["prompt","temperature","输出控制"],
+  ["cot","icl","示例可含推理"],
+  ["temperature","hallu","高温放大随机"],
+  ["rag","hallu","缓解"],
+  ["tool","agent","行动能力"],
+  ["tool","privacy","数据外发"],
+  ["multimodal","hallu","误读图像"],
+  ["hallu","interp","需要解释"],
+  ["jailbreak","redteam","被测试"],
+  ["bias","redteam","被测试"],
+  ["privacy","redteam","被评估"],
+  ["agent","redteam","攻击面"]
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const state = { q:"", cat:"all" };
+let lastFocus = null;
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem("ai-lex-seen") || "[]")); } catch(e) {}
+const markSeen = id => {
+  if(seen.has(id)) return;
+  seen.add(id);
+  try { localStorage.setItem("ai-lex-seen", JSON.stringify([...seen])); } catch(e) {}
+};
+const $grid = document.getElementById("grid");
+const $empty = document.getElementById("empty");
+const $count = document.getElementById("count");
+const $drawer = document.getElementById("drawer");
+const $scrim = document.getElementById("scrim");
+const $body = document.getElementById("drawerBody");
+const $q = document.getElementById("q");
+
+function match(t, k){
+  if(!k) return true;
+  return (t.zh + t.en + t.one + t.def + t.ana).toLowerCase().includes(k);
+}
+
+function highlight(text, k){
+  if(!k) return esc(text);
+  const i = text.toLowerCase().indexOf(k);
+  if(i < 0) return esc(text);
+  return esc(text.slice(0,i)) + "<mark>" + esc(text.slice(i, i+k.length)) + "</mark>" + esc(text.slice(i+k.length));
+}
+
+function renderChips(){
+  const total = TERMS.length;
+  const items = [["all","全部",total]].concat(
+    Object.keys(CATS).map(c => [c, CATS[c].name, TERMS.filter(t => t.cat === c).length])
+  );
+  document.getElementById("chips").innerHTML = items.map(([key,label,n]) =>
+    `<button class="chip ${state.cat===key?"on":""}" data-cat="${key}">
+       ${key!=="all"?`<span class="dot" style="background:${CATS[key].color}"></span>`:""}
+       ${label}<span style="opacity:.5;font-family:var(--mono);font-size:11px">${n}</span>
+     </button>`).join("");
+  document.querySelectorAll(".chip").forEach(el => {
+    el.onclick = () => { state.cat = el.dataset.cat; renderChips(); render(); };
+  });
+}
+
+function render(){
+  const k = state.q.trim().toLowerCase();
+  const list = TERMS.filter(t => (state.cat === "all" || t.cat === state.cat) && match(t, k));
+
+  $grid.innerHTML = list.map(t => {
+    const c = CATS[t.cat];
+    return `<button class="card" data-id="${t.id}" style="--accent:${c.color}">
+      <span class="card-top">
+        <span class="num">${String(t.n).padStart(2,"0")}${seen.has(t.id) ? '<i class="seen"></i>' : ""}</span>
+        <span class="cat-tag">${c.name}</span>
+      </span>
+      <span class="zh">${highlight(t.zh,k)}</span>
+      <span class="en">${highlight(t.en,k)}</span>
+      <span class="one">${highlight(t.one,k)}</span>
+    </button>`;
+  }).join("");
+
+  $grid.querySelectorAll(".card").forEach(el => {
+    el.onclick = () => openTerm(el.dataset.id);
+  });
+
+  $empty.hidden = list.length > 0;
+  $count.textContent = list.length === TERMS.length ? `${TERMS.length} 词条` : `${list.length} / ${TERMS.length}`;
+}
+
+function openTerm(id){
+  const t = TERMS.find(x => x.id === id);
+  if(!t) return;
+  const c = CATS[t.cat];
+  markSeen(id);
+  lastFocus = document.activeElement;
+  const numEl = $grid.querySelector('.card[data-id="' + id + '"] .num');
+  if(numEl && !numEl.querySelector(".seen")) numEl.insertAdjacentHTML("beforeend", '<i class="seen"></i>');
+  $body.innerHTML = `
+    <div class="d-tag" style="--accent:${c.color}">
+      <span>${String(t.n).padStart(2,"0")}</span><span>—</span><span class="cat">${c.name}</span>
+    </div>
+    <h2>${esc(t.zh)}</h2>
+    <div class="d-en">${esc(t.en)}</div>
+    <div class="d-one" style="--accent:${c.color}">${esc(t.one)}</div>
+
+    <div class="sec"><div class="sec-label">它是什么</div><p>${esc(t.def)}</p></div>
+    <div class="sec ana"><div class="sec-label">打个比方</div><p>${esc(t.ana)}</p></div>
+    <div class="sec"><div class="sec-label">常见误解</div><p class="warn">${esc(t.myth)}</p></div>
+    <div class="sec"><div class="sec-label">实践中</div><p>${esc(t.tip)}</p></div>
+    ${t.demo ? `<div class="sec"><div class="sec-label">动手看</div><div id="demoRoot"></div></div>` : ""}
+    <div class="sec"><div class="sec-label">相关术语</div>
+      <div class="rel">${t.rel.map(r => {
+        const x = TERMS.find(y => y.id === r);
+        return x ? `<button data-go="${x.id}">${esc(x.zh)}</button>` : "";
+      }).join("")}</div>
+    </div>`;
+
+  if(t.demo && DEMOS[t.demo]) DEMOS[t.demo](document.getElementById("demoRoot"));
+
+  $body.querySelectorAll("[data-go]").forEach(b => {
+    b.onclick = () => { openTerm(b.dataset.go); $drawer.scrollTop = 0; };
+  });
+
+  $drawer.classList.add("on");
+  $scrim.classList.add("on");
+  $drawer.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+  const closeBtn = $drawer.querySelector(".close");
+  if(closeBtn) closeBtn.focus({ preventScroll: true });
+  try { if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch(e) {}
+}
+
+function closeDrawer(){
+  $drawer.classList.remove("on");
+  $scrim.classList.remove("on");
+  $drawer.setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+  if(lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  try { if(location.hash) history.replaceState(null, "", location.pathname + location.search); } catch(e) {}
+}
+
+function applyHash(){
+  const id = (location.hash || "").replace(/^#/, "");
+  if(!id) return;
+  const t = TERMS.find(x => x.id === id);
+  if(t) openTerm(t.id);
+}
+
+const DEMOS = {};
+
+DEMOS.token = root => {
+  root.innerHTML = `
+    <div class="demo">
+      <div class="demo-hint">改一改下面的文字，看它被切成多少块</div>
+      <textarea id="tkIn" rows="2">大语言模型会先把中文切成词元再计算费用</textarea>
+      <div class="tk-out" id="tkOut"></div>
+      <div class="demo-note" id="tkNote"></div>
+    </div>`;
+  const input = root.querySelector("#tkIn");
+  const out = root.querySelector("#tkOut");
+  const note = root.querySelector("#tkNote");
+
+  const cut = s => {
+    const out = [];
+    let buf = "";
+    for(const ch of s){
+      if(/[A-Za-z0-9]/.test(ch)){ buf += ch; continue; }
+      if(buf){ out.push(...buf.match(/.{1,4}/g)); buf = ""; }
+      if(/\s/.test(ch)) continue;
+      out.push(ch);
+    }
+    if(buf) out.push(...buf.match(/.{1,4}/g));
+    return out;
+  };
+
+  const run = () => {
+    const toks = cut(input.value);
+    out.innerHTML = toks.map((t,i) => `<span class="tk ${i%2?"alt":""}">${esc(t)}</span>`).join("");
+    const chars = input.value.replace(/\s/g,"").length;
+    note.innerHTML = `共 <b>${toks.length}</b> 个 token，原文 ${chars} 个字符 &nbsp;·&nbsp; 比例约 <b>${(toks.length/Math.max(chars,1)).toFixed(2)}</b> token/字`;
+  };
+  input.oninput = run;
+  run();
+};
+
+DEMOS.temp = root => {
+  const words = ["红烧肉","火锅","意大利面","分子料理","空气"];
+  const logits = [4.2, 3.6, 1.8, 0.9, -0.6];
+  root.innerHTML = `
+    <div class="demo">
+      <div class="demo-hint">「这家餐厅的招牌菜是 ___」，拖动温度看候选词怎么变</div>
+      <div id="tempBars"></div>
+      <input type="range" id="tempRange" min="0.05" max="1.5" step="0.05" value="0.7">
+      <div class="slide-row"><span>0.05 保守</span><span id="tempVal">T = 0.70</span><span>1.50 发散</span></div>
+    </div>`;
+  const bars = root.querySelector("#tempBars");
+  const range = root.querySelector("#tempRange");
+  const val = root.querySelector("#tempVal");
+
+  const draw = () => {
+    const T = parseFloat(range.value);
+    val.textContent = "T = " + T.toFixed(2);
+    const ex = logits.map(z => Math.exp(z/T));
+    const sum = ex.reduce((a,b)=>a+b,0);
+    const probs = ex.map(e => e/sum);
+    bars.innerHTML = words.map((w,i) => `
+      <div class="bar-row">
+        <span class="bar-name">${w}</span>
+        <span class="bar-track"><span class="bar-fill" style="width:${(probs[i]*100).toFixed(1)}%"></span></span>
+        <span class="bar-pct">${(probs[i]*100).toFixed(0)}%</span>
+      </div>`).join("");
+  };
+  range.oninput = draw;
+  draw();
+};
+
+DEMOS.context = root => {
+  const CAP = 128;
+  let used = 26;
+  root.innerHTML = `
+    <div class="demo">
+      <div class="demo-hint">每加一轮对话就占一块地方，满了会先挤掉最早的内容</div>
+      <div class="cw-track" id="cwTrack"></div>
+      <div class="demo-note" id="cwNote"></div>
+      <div class="cw-actions">
+        <button id="cwAdd">追加一轮对话（+24k）</button>
+        <button id="cwReset">重置</button>
+      </div>
+    </div>`;
+  const track = root.querySelector("#cwTrack");
+  const note = root.querySelector("#cwNote");
+  const palette = ["#C9A961","#7E9CC0","#7FA89B","#B98A7E","#8E8A82"];
+
+  const draw = () => {
+    const segs = Math.ceil(used/24);
+    const overflow = used > CAP;
+    track.innerHTML = Array.from({length: SegCount()}, (_,i) => {
+      const w = Math.min(24, used - i*24) / CAP * 100;
+      return `<span class="cw-seg" style="width:${w}%;background:${palette[i%5]};opacity:${i===0&&overflow?.3:1}"></span>`;
+    }).join("");
+    note.innerHTML = overflow
+      ? `已用 <b>${used}k</b> / 上限 ${CAP}k &nbsp;·&nbsp; 最早的 ${used-CAP}k 已被挤出窗口`
+      : `已用 <b>${used}k</b> / 上限 ${CAP}k &nbsp;·&nbsp; 剩余 ${CAP-used}k`;
+  };
+  const SegCount = () => Math.ceil(used/24);
+
+  root.querySelector("#cwAdd").onclick = () => { used += 24; draw(); };
+  root.querySelector("#cwReset").onclick = () => { used = 26; draw(); };
+  draw();
+};
+
+/* ---------- 关系图谱 ---------- */
+const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+let _seed = 20261120;
+const rnd = () => (_seed = (_seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const G = {
+  started:false, canvas:null, ctx:null, dpr:1,
+  nodes:[], links:[], adj:new Map(),
+  alpha:0, raf:null, hover:null, drag:null, pan:null,
+  view:{ k:1, ox:0, oy:0 }, viewInit:false, fitted:false,
+  downX:0, downY:0
+};
+let currentView = "graph";
+
+function nodeRadius(deg, k){
+  return (5.2 + Math.sqrt(deg) * 2.1) * Math.min(Math.max(k, .78), 1.5);
+}
+
+function buildLegend(){
+  document.getElementById("gLegend").innerHTML = Object.keys(CATS).map(c =>
+    `<span><i style="background:${CATS[c].color}"></i>${CATS[c].name}</span>`).join("");
+}
+
+function initGraph(){
+  if(G.started) return;
+  G.started = true;
+  G.canvas = document.getElementById("graph");
+  G.ctx = G.canvas.getContext("2d");
+
+  TERMS.forEach(t => G.adj.set(t.id, new Set()));
+  LINKS.forEach(([a,b]) => {
+    if(G.adj.has(a) && G.adj.has(b)){ G.adj.get(a).add(b); G.adj.get(b).add(a); }
+  });
+
+  const n = TERMS.length;
+  G.nodes = TERMS.map((t, i) => {
+    const ang = (i / n) * Math.PI * 2;
+    return {
+      id:t.id, t, deg:G.adj.get(t.id).size,
+      x:Math.cos(ang) * 170 + (rnd() - .5) * 24,
+      y:Math.sin(ang) * 170 + (rnd() - .5) * 24,
+      vx:0, vy:0
+    };
+  });
+  const byId = new Map(G.nodes.map(x => [x.id, x]));
+  G.links = LINKS.filter(([a,b]) => byId.has(a) && byId.has(b))
+    .map(([a,b,label]) => ({ a:byId.get(a), b:byId.get(b), label }));
+
+  buildLegend();
+  bindGraphEvents();
+  resizeGraph();
+  warmup();
+}
+
+function warmup(){
+  G.alpha = 1;
+  for(let i = 0; i < 420 && G.alpha > 0.01; i++) stepPhysics();
+  G.alpha = 0;
+  normalizeAspect();
+  fitView();
+  G.fitted = true;
+  drawGraph();
+}
+
+function normalizeAspect(){
+  if(!G.nodes.length) return;
+  const r = G.canvas.getBoundingClientRect();
+  const target = Math.max(.9, (r.width - 150) / Math.max(r.height - 130, 120));
+  const xs = G.nodes.map(n => n.x), ys = G.nodes.map(n => n.y);
+  const w = Math.max(Math.max(...xs) - Math.min(...xs), 1);
+  const h = Math.max(Math.max(...ys) - Math.min(...ys), 1);
+  let s = target / (w / h);
+  s = Math.min(2.4, Math.max(.6, s));
+  if(Math.abs(s - 1) < .02) return;
+  for(const n of G.nodes) n.x *= s;
+}
+
+function resizeGraph(){
+  if(!G.canvas) return;
+  const r = G.canvas.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  G.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  G.canvas.width = Math.round(r.width * G.dpr);
+  G.canvas.height = Math.round(r.height * G.dpr);
+  if(!G.viewInit){ G.view.ox = r.width / 2; G.view.oy = r.height / 2; G.viewInit = true; }
+  drawGraph();
+}
+
+function heat(refit){
+  G.alpha = 1;
+  if(refit) G.fitted = false;
+  if(!G.raf) G.raf = requestAnimationFrame(graphTick);
+}
+
+function graphTick(){
+  G.raf = null;
+  if(G.alpha > 0.003 || G.drag){
+    stepPhysics();
+    drawGraph();
+    G.raf = requestAnimationFrame(graphTick);
+  } else {
+    G.alpha = 0;
+    if(!G.fitted){ fitView(); G.fitted = true; }
+    drawGraph();
+  }
+}
+
+function stepPhysics(){
+  const a = G.alpha, N = G.nodes;
+
+  for(let i = 0; i < N.length; i++){
+    const p = N[i];
+    for(let j = i + 1; j < N.length; j++){
+      const q = N[j];
+      let dx = q.x - p.x, dy = q.y - p.y;
+      let d2 = dx * dx + dy * dy;
+      if(d2 < 25){ dx = Math.random() - .5; dy = Math.random() - .5; d2 = 25; }
+      const d = Math.sqrt(d2);
+      const f = (3200 * a) / d2;
+      const fx = dx / d * f, fy = dy / d * f;
+      p.vx -= fx; p.vy -= fy;
+      q.vx += fx; q.vy += fy;
+    }
+  }
+
+  for(const l of G.links){
+    const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y;
+    const d = Math.max(Math.sqrt(dx*dx + dy*dy), 1);
+    const f = (d - 132) * 0.019 * a;
+    const fx = dx / d * f, fy = dy / d * f;
+    l.a.vx += fx; l.a.vy += fy;
+    l.b.vx -= fx; l.b.vy -= fy;
+  }
+
+  for(const nd of N){
+    nd.vx -= nd.x * 0.0045 * a;
+    nd.vy -= nd.y * 0.0045 * a;
+    nd.vx *= 0.82; nd.vy *= 0.82;
+    const sp = Math.hypot(nd.vx, nd.vy);
+    if(sp > 6){ nd.vx *= 6 / sp; nd.vy *= 6 / sp; }
+    if(nd !== G.drag){ nd.x += nd.vx; nd.y += nd.vy; }
+  }
+
+  G.alpha *= 0.985;
+}
+
+function fitView(){
+  const r = G.canvas.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  const xs = G.nodes.map(n => n.x), ys = G.nodes.map(n => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = 78, padTop = 54, padBottom = 96;
+  const boxW = Math.max(maxX - minX, 1), boxH = Math.max(maxY - minY, 1);
+  const k = Math.min((W - padX * 2) / boxW, (H - padTop - padBottom) / boxH, 1.3);
+  G.view.k = Math.max(k, .35);
+  G.view.ox = W / 2 - (minX + maxX) / 2 * G.view.k;
+  G.view.oy = padTop + (H - padTop - padBottom) / 2 - (minY + maxY) / 2 * G.view.k;
+  G.viewInit = true;
+}
+
+function drawGraph(){
+  const ctx = G.ctx;
+  if(!ctx) return;
+  const r = G.canvas.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const { k, ox, oy } = G.view;
+  const hov = G.hover;
+  const narrow = W < 640;
+  const nbr = hov ? G.adj.get(hov.id) : null;
+
+  ctx.lineCap = "round";
+  for(const l of G.links){
+    const active = hov && (l.a === hov || l.b === hov);
+    ctx.beginPath();
+    ctx.moveTo(ox + l.a.x * k, oy + l.a.y * k);
+    ctx.lineTo(ox + l.b.x * k, oy + l.b.y * k);
+    ctx.strokeStyle = active ? "rgba(201,169,97,.5)" : "rgba(255,255,255,.115)";
+    ctx.lineWidth = active ? 1.3 : 0.8;
+    ctx.stroke();
+  }
+
+  for(const nd of G.nodes){
+    const dim = hov && nd !== hov && !nbr.has(nd.id);
+    const x = ox + nd.x * k, y = oy + nd.y * k;
+    const rad = nodeRadius(nd.deg, k);
+    ctx.globalAlpha = dim ? .22 : 1;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = CATS[nd.t.cat].color;
+    if(nd === hov){ ctx.shadowColor = CATS[nd.t.cat].color; ctx.shadowBlur = 16; }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if(nd === hov){
+      ctx.beginPath();
+      ctx.arc(x, y, rad + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(232,206,147,.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for(const nd of G.nodes){
+    const dim = hov && nd !== hov && !nbr.has(nd.id);
+    const active = nd === hov || (nbr && nbr.has(nd.id));
+    const x = ox + nd.x * k, y = oy + nd.y * k;
+    const rad = nodeRadius(nd.deg, k);
+    ctx.globalAlpha = dim ? .16 : (active ? 1 : .62);
+    ctx.font = (nd === hov ? (narrow ? "500 10px " : "500 11px ")
+                           : (narrow ? "400 9px " : "400 10px ")) + FONT;
+    ctx.fillStyle = nd === hov ? "#F4E9D2" : "#CFCBC2";
+    ctx.shadowColor = "rgba(8,8,10,.92)";
+    ctx.shadowBlur = 4;
+    ctx.fillText(nd.t.zh, x, y + rad + 5);
+    ctx.shadowBlur = 0;
+  }
+  ctx.globalAlpha = 1;
+
+  if(hov){
+    ctx.font = "400 " + (narrow ? "9px " : "9.5px ") + FONT;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for(const l of G.links){
+      if(l.a !== hov && l.b !== hov) continue;
+      const mx = ox + (l.a.x + l.b.x) / 2 * k;
+      const my = oy + (l.a.y + l.b.y) / 2 * k;
+      const w = ctx.measureText(l.label).width;
+      ctx.fillStyle = "rgba(10,10,12,.86)";
+      ctx.fillRect(mx - w / 2 - 5, my - 8, w + 10, 16);
+      ctx.fillStyle = "rgba(232,206,147,.92)";
+      ctx.fillText(l.label, mx, my);
+    }
+  }
+}
+
+function pickNode(mx, my){
+  let best = null, bd = 1e9;
+  for(const nd of G.nodes){
+    const x = G.view.ox + nd.x * G.view.k;
+    const y = G.view.oy + nd.y * G.view.k;
+    const rad = Math.max(9, nodeRadius(nd.deg, G.view.k));
+    const d = Math.hypot(mx - x, my - y);
+    if(d < rad + 7 && d < bd){ bd = d; best = nd; }
+  }
+  return best;
+}
+
+function bindGraphEvents(){
+  const cv = G.canvas;
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  cv.addEventListener("pointerdown", e => {
+    const p = pos(e);
+    G.downX = p.x; G.downY = p.y;
+    const nd = pickNode(p.x, p.y);
+    cv.setPointerCapture(e.pointerId);
+    if(nd){
+      G.drag = nd; nd.vx = 0; nd.vy = 0;
+    } else {
+      G.pan = { x:p.x, y:p.y, ox:G.view.ox, oy:G.view.oy };
+      cv.classList.add("grabbing");
+    }
+  });
+
+  cv.addEventListener("pointermove", e => {
+    const p = pos(e);
+    if(G.drag){
+      const wx = (p.x - G.view.ox) / G.view.k;
+      const wy = (p.y - G.view.oy) / G.view.k;
+      G.drag.x = wx; G.drag.y = wy; G.drag.vx = 0; G.drag.vy = 0;
+      G.alpha = Math.max(G.alpha, .22);
+      if(!G.raf) G.raf = requestAnimationFrame(graphTick);
+    } else if(G.pan){
+      G.view.ox = G.pan.ox + (p.x - G.pan.x);
+      G.view.oy = G.pan.oy + (p.y - G.pan.y);
+      drawGraph();
+    } else {
+      const nd = pickNode(p.x, p.y);
+      if(nd !== G.hover){
+        G.hover = nd;
+        cv.style.cursor = nd ? "pointer" : "grab";
+        drawGraph();
+      }
+    }
+  });
+
+  cv.addEventListener("pointerup", e => {
+    const p = pos(e);
+    const moved = Math.hypot(p.x - G.downX, p.y - G.downY);
+    if(G.drag && moved < 5) openTerm(G.drag.id);
+    G.drag = null; G.pan = null;
+    cv.classList.remove("grabbing");
+    heat();
+  });
+
+  cv.addEventListener("pointercancel", () => {
+    G.drag = null; G.pan = null;
+    cv.classList.remove("grabbing");
+  });
+
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const p = pos(e);
+    const k0 = G.view.k;
+    const k1 = Math.min(2.6, Math.max(.35, k0 * (e.deltaY < 0 ? 1.12 : .89)));
+    G.view.ox = p.x - (p.x - G.view.ox) * (k1 / k0);
+    G.view.oy = p.y - (p.y - G.view.oy) * (k1 / k0);
+    G.view.k = k1;
+    drawGraph();
+  }, { passive:false });
+
+  cv.addEventListener("dblclick", () => { fitView(); drawGraph(); });
+
+  document.getElementById("gReset").onclick = () => {
+    const n = G.nodes.length;
+    G.nodes.forEach((nd, i) => {
+      const ang = (i / n) * Math.PI * 2 + Math.random() * .3;
+      const rad = 130 + Math.random() * 80;
+      nd.x = Math.cos(ang) * rad;
+      nd.y = Math.sin(ang) * rad;
+      nd.vx = 0; nd.vy = 0;
+    });
+    G.hover = null;
+    heat(true);
+  };
+
+  document.getElementById("seg").onclick = e => {
+    const b = e.target.closest("button[data-view]");
+    if(b) setView(b.dataset.view);
+  };
+
+  window.addEventListener("resize", () => {
+    if(currentView === "graph") resizeGraph();
+  });
+}
+
+function setView(v){
+  currentView = v;
+  document.querySelectorAll("#seg button").forEach(b =>
+    b.classList.toggle("on", b.dataset.view === v));
+  document.getElementById("graphWrap").classList.toggle("is-hidden", v !== "graph");
+  document.getElementById("chips").classList.toggle("is-hidden", v !== "cards");
+  document.getElementById("viewHint").textContent = v === "graph"
+    ? "拖拽节点、滚轮缩放，点击圆点看词条"
+    : "点击卡片查看详情，按 / 搜索";
+
+  if(v === "graph"){
+    $grid.classList.add("is-hidden");
+    $empty.hidden = true;
+    initGraph();
+    requestAnimationFrame(resizeGraph);
+  } else {
+    $grid.classList.remove("is-hidden");
+    render();
+  }
+}
+
+$q.oninput = () => {
+  state.q = $q.value;
+  if(currentView !== "cards" && $q.value.trim()) setView("cards");
+  render();
+};
+
+$q.onkeydown = e => {
+  if(e.key === "Enter"){
+    const first = $grid.querySelector(".card");
+    if(first) first.click();
+  }
+};
+
+document.getElementById("close").onclick = closeDrawer;
+$scrim.onclick = closeDrawer;
+
+const isTyping = () => {
+  const el = document.activeElement;
+  if(!el) return false;
+  const tag = el.tagName.toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+};
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    if($drawer.classList.contains("on")){
+      const a = document.activeElement;
+      if($drawer.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return;
+      closeDrawer();
+    } else if($q.value){
+      $q.value = ""; state.q = ""; render();
+    }
+    return;
+  }
+  if(e.key === "/" && !isTyping() && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    $q.focus();
+  }
+});
+
+$drawer.addEventListener("keydown", e => {
+  if(e.key !== "Tab") return;
+  const f = $drawer.querySelectorAll('button,[href],input,textarea,[tabindex]:not([tabindex="-1"])');
+  if(!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+
+document.getElementById("rand").onclick = () => {
+  const pool = TERMS.filter(t => !seen.has(t.id));
+  const arr = pool.length ? pool : TERMS;
+  openTerm(arr[Math.floor(Math.random() * arr.length)].id);
+};
+
+renderChips();
+render();
+setView("graph");
+applyHash();
+window.addEventListener("hashchange", applyHash);
+</script>
+</body>
+</html>
