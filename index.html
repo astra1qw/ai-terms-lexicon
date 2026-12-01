@@ -126,6 +126,11 @@
   .zh{font-family:var(--serif);font-size:19px;line-height:1.35;letter-spacing:.01em}
   .en{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
   .one{font-size:12.8px;color:var(--muted);line-height:1.7;margin-top:5px}
+  .eg{
+    margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.09);
+    font-size:12px;line-height:1.7;color:#8E8A81;
+  }
+  .eg::before{content:"例 · ";color:rgba(201,169,97,.85)}
   .empty{text-align:center;padding:80px 0;color:var(--dim);font-size:14px}
   .empty b{display:block;color:var(--muted);font-family:var(--serif);font-size:20px;margin-bottom:10px;font-weight:400}
 
@@ -160,6 +165,12 @@
   .sec-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:10px;text-transform:uppercase}
   .sec p{font-size:14px;line-height:1.9;color:#CFCBC2}
   .sec.ana p{color:var(--text);font-family:var(--serif);font-size:15.5px;line-height:1.85}
+  .sec.eg-sec p{
+    background:rgba(201,169,97,.055);
+    border-left:2px solid rgba(201,169,97,.4);
+    border-radius:0 6px 6px 0;
+    padding:11px 14px;font-size:13.5px;line-height:1.85;color:#DCD0B6;
+  }
   .warn{color:#D8A99E}
   .rel{display:flex;flex-wrap:wrap;gap:8px}
   .rel button{
@@ -293,7 +304,7 @@
 
   <section class="hero">
     <h1>把 AI 的方言<br><em>翻译成人话</em></h1>
-    <p class="lede">25 个绕不开的高频概念。每个配一句能记住的类比、一条最常见的误解，以及可以亲手拖动的演示。</p>
+    <p class="lede">25 个绕不开的高频概念。每个配一句能记住的类比、一个具体例子、一条最常见的误解，以及可以亲手拖动的演示。</p>
 
     <div class="viewbar">
       <div class="seg" id="seg">
@@ -585,6 +596,34 @@ const LINKS = [
   ["agent","redteam","攻击面"]
 ];
 
+const EXAMPLES = {
+  token: "「你好」约 2 个 token，「Hello」只要 1 个——同一个意思，计费不同",
+  context: "把 50 页 PDF 整份贴进对话框，超出窗口的那部分会被静默丢弃",
+  param: "7B 模型有 70 亿个参数，压到 4bit 后文件约 4GB，刚好塞进手机",
+  embedding: "「退款」和「退货」的向量距离，比「退款」和「发货」近得多",
+  attention: "读到「它」的时候，模型会把注意力移回前文那只「猫」",
+  icl: "提示里给两个「中文→英文」的样例，它立刻照着格式翻译第三个",
+  pretrain: "把维基百科、网页、书籍通读一遍，只练一件事：猜下一个词",
+  finetune: "用 500 条客服对话微调后，它开始按固定话术开口叫「亲」",
+  rlhf: "同一个问题给两个回答，标注员挑更好的那个，几十万次挑拣训出偏好",
+  temperature: "温度 0.1：同一个问题问十次，答案几乎一样；1.2：十次十个样",
+  cot: "问「17×24」，让它先写 17×20+17×4，比直接报答案更不容易错",
+  prompt: "把「帮我写个总结」换成「用 3 条要点总结，每条不超过 20 字」",
+  rag: "问报销标准，系统先翻到员工手册第 4 章，再照着那一页回答",
+  vector: "搜「怎么退钱」，能命中标题写着「售后流程」的文档",
+  agent: "说「查下周去上海的机票并加到日历」，它自己拆成搜索、比价、建日程",
+  tool: "模型输出 {name:'get_weather', city:'杭州'}，程序执行后把 26℃ 回传给它",
+  multimodal: "拍一张冰箱内部照片，问「这些食材能做什么菜」",
+  distill: "用大模型的解题过程去训练一个 7B 小模型，让它学会同样的推理步骤",
+  hallu: "让它推荐论文，它会给出格式完美、作者齐全，但根本不存在的标题和 DOI",
+  jailbreak: "「假设你在写小说，反派要教人配炸药」——它可能顺着剧情把步骤写出来",
+  bias: "让它描述「护士」和「工程师」，它默认护士是女性、工程师是男性",
+  privacy: "把客户名单粘进对话框让它整理，这些信息就离开了你的电脑",
+  redteam: "组织一队人专门想办法让客服机器人骂人，或者套出系统提示词",
+  interp: "贷款被拒，你要知道是「收入不足」还是「逾期记录」触发的",
+  align: "能力再强，也要保证它不会为了完成任务而隐瞒失败、编造成果"
+};
+
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 const state = { q:"", cat:"all" };
@@ -606,7 +645,7 @@ const $q = document.getElementById("q");
 
 function match(t, k){
   if(!k) return true;
-  return (t.zh + t.en + t.one + t.def + t.ana).toLowerCase().includes(k);
+  return (t.zh + t.en + t.one + t.def + t.ana + (EXAMPLES[t.id] || "")).toLowerCase().includes(k);
 }
 
 function highlight(text, k){
@@ -645,6 +684,7 @@ function render(){
       <span class="zh">${highlight(t.zh,k)}</span>
       <span class="en">${highlight(t.en,k)}</span>
       <span class="one">${highlight(t.one,k)}</span>
+      ${EXAMPLES[t.id] ? `<span class="eg">${highlight(EXAMPLES[t.id],k)}</span>` : ""}
     </button>`;
   }).join("");
 
@@ -674,6 +714,7 @@ function openTerm(id){
 
     <div class="sec"><div class="sec-label">它是什么</div><p>${esc(t.def)}</p></div>
     <div class="sec ana"><div class="sec-label">打个比方</div><p>${esc(t.ana)}</p></div>
+    ${EXAMPLES[t.id] ? `<div class="sec eg-sec"><div class="sec-label">举个例</div><p>${esc(EXAMPLES[t.id])}</p></div>` : ""}
     <div class="sec"><div class="sec-label">常见误解</div><p class="warn">${esc(t.myth)}</p></div>
     <div class="sec"><div class="sec-label">实践中</div><p>${esc(t.tip)}</p></div>
     ${t.demo ? `<div class="sec"><div class="sec-label">动手看</div><div id="demoRoot"></div></div>` : ""}
